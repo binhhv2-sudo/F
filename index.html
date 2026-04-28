@@ -1,0 +1,340 @@
+import React, { useState, useEffect } from 'react';
+import { Users, Calendar, MapPin, Heart, CheckCircle, List, Send, Info } from 'lucide-react';
+
+const App = () => {
+  const [view, setView] = useState('home'); // 'home' or 'admin'
+  const [registrations, setRegistrations] = useState([]);
+  const [formData, setFormData] = useState({
+    parentName: '',
+    department: '',
+    phone: '',
+    numberOfMembers: 2,
+    childrenCount: 0,
+    note: ''
+  });
+  const [submitted, setSubmitted] = useState(false);
+
+  // Theme colors
+  const primaryColor = "bg-[#F37021]"; // FPT Orange
+  const secondaryColor = "text-[#F37021]";
+  const darkOrange = "bg-[#D65A10]";
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const newRegistration = {
+      ...formData,
+      id: Date.now(),
+      time: new Date().toLocaleString('vi-VN')
+    };
+    setRegistrations([newRegistration, ...registrations]);
+    setSubmitted(true);
+    
+    // Reset form after 3 seconds
+    setTimeout(() => {
+      setSubmitted(false);
+      setFormData({
+        parentName: '',
+        department: '',
+        phone: '',
+        numberOfMembers: 2,
+        childrenCount: 0,
+        note: ''
+      });
+      document.getElementById('registration-section').scrollIntoView({ behavior: 'smooth' });
+    }, 3000);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 font-sans text-gray-800">
+      {/* Navigation */}
+      <nav className="sticky top-0 z-50 bg-white shadow-md">
+        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <div className={`${primaryColor} p-2 rounded-lg`}>
+              <Users className="text-white w-6 h-6" />
+            </div>
+            <span className="font-bold text-xl tracking-tight">FPT <span className={secondaryColor}>Education</span> DN</span>
+          </div>
+          <div className="flex space-x-4">
+            <button 
+              onClick={() => setView('home')} 
+              className={`px-3 py-1 rounded-md transition ${view === 'home' ? 'bg-orange-100 text-orange-600 font-bold' : 'hover:bg-gray-100'}`}
+            >
+              Trang chủ
+            </button>
+            <button 
+              onClick={() => setView('admin')} 
+              className={`px-3 py-1 rounded-md transition ${view === 'admin' ? 'bg-orange-100 text-orange-600 font-bold' : 'hover:bg-gray-100'}`}
+            >
+              Danh sách ({registrations.length})
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {view === 'home' ? (
+        <>
+          {/* Hero Section */}
+          <header className="relative py-20 bg-gradient-to-br from-[#F37021] to-[#FF9D5C] text-white overflow-hidden">
+            <div className="absolute top-0 right-0 -mt-20 -mr-20 w-64 h-64 bg-white opacity-10 rounded-full blur-3xl"></div>
+            <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
+              <h1 className="text-4xl md:text-6xl font-extrabold mb-6 animate-fade-in">
+                NGÀY HỘI GIA ĐÌNH 2024
+              </h1>
+              <p className="text-xl md:text-2xl mb-8 opacity-90">
+                "Kết nối yêu thương - Vươn tầm tri thức" cùng đại gia đình FPT Education Đà Nẵng
+              </p>
+              <div className="flex flex-wrap justify-center gap-6 mb-10">
+                <div className="flex items-center space-x-2 bg-white/20 px-4 py-2 rounded-full backdrop-blur-sm">
+                  <Calendar className="w-5 h-5" />
+                  <span>Chủ nhật, 25/05/2024</span>
+                </div>
+                <div className="flex items-center space-x-2 bg-white/20 px-4 py-2 rounded-full backdrop-blur-sm">
+                  <MapPin className="w-5 h-5" />
+                  <span>Khu đô thị FPT City, Đà Nẵng</span>
+                </div>
+              </div>
+              <a href="#registration-section" className="bg-white text-[#F37021] font-bold py-4 px-10 rounded-full shadow-xl hover:scale-105 transition transform inline-block">
+                ĐĂNG KÝ THAM GIA NGAY
+              </a>
+            </div>
+          </header>
+
+          {/* Highlights */}
+          <section className="py-16 max-w-6xl mx-auto px-4">
+            <h2 className="text-3xl font-bold text-center mb-12">Hoạt động nổi bật</h2>
+            <div className="grid md:grid-cols-3 gap-8">
+              {[
+                { title: "Team Building", icon: <Users />, desc: "Gắn kết các thành viên qua những trò chơi vận động sôi nổi." },
+                { title: "Khu vui chơi trẻ em", icon: <Heart />, desc: "Thế giới sắc màu dành riêng cho các thiên thần nhỏ FPT." },
+                { title: "Tiệc Buffet ngoài trời", icon: <Info />, desc: "Thưởng thức ẩm thực đa dạng trong không gian xanh mát." }
+              ].map((item, idx) => (
+                <div key={idx} className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition">
+                  <div className={`${secondaryColor} mb-4`}>{React.cloneElement(item.icon, { size: 40 })}</div>
+                  <h3 className="text-xl font-bold mb-2">{item.title}</h3>
+                  <p className="text-gray-600">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Registration Section */}
+          <section id="registration-section" className="py-16 bg-gray-100">
+            <div className="max-w-2xl mx-auto px-4">
+              <div className="bg-white rounded-3xl shadow-xl overflow-hidden">
+                <div className={`${primaryColor} py-6 px-8 text-white`}>
+                  <h2 className="text-2xl font-bold flex items-center">
+                    <Send className="mr-2" /> Form Đăng Ký
+                  </h2>
+                  <p className="opacity-90">Vui lòng nhập đầy đủ thông tin gia đình bạn</p>
+                </div>
+                
+                {submitted ? (
+                  <div className="p-12 text-center">
+                    <div className="bg-green-100 text-green-600 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                      <CheckCircle size={48} />
+                    </div>
+                    <h3 className="text-2xl font-bold text-gray-800 mb-2">Đăng ký thành công!</h3>
+                    <p className="text-gray-600">Thông tin gia đình bạn đã được ghi nhận. Hẹn gặp lại tại ngày hội!</p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit} className="p-8 space-y-6">
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Họ tên CB-GV/SV</label>
+                        <input 
+                          required
+                          type="text" 
+                          name="parentName"
+                          value={formData.parentName}
+                          onChange={handleInputChange}
+                          className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition"
+                          placeholder="Nguyễn Văn A"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Phòng ban / Lớp</label>
+                        <input 
+                          required
+                          type="text" 
+                          name="department"
+                          value={formData.department}
+                          onChange={handleInputChange}
+                          className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition"
+                          placeholder="Ban Đào tạo / SE15..."
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid md:grid-cols-3 gap-6">
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Số điện thoại</label>
+                        <input 
+                          required
+                          type="tel" 
+                          name="phone"
+                          value={formData.phone}
+                          onChange={handleInputChange}
+                          className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition"
+                          placeholder="09xx..."
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Tổng số người</label>
+                        <input 
+                          type="number" 
+                          name="numberOfMembers"
+                          min="1"
+                          value={formData.numberOfMembers}
+                          onChange={handleInputChange}
+                          className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Số trẻ em đi kèm</label>
+                        <input 
+                          type="number" 
+                          name="childrenCount"
+                          min="0"
+                          value={formData.childrenCount}
+                          onChange={handleInputChange}
+                          className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Ghi chú thêm (Nếu có)</label>
+                      <textarea 
+                        name="note"
+                        value={formData.note}
+                        onChange={handleInputChange}
+                        rows="3"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition"
+                        placeholder="Yêu cầu đặc biệt về ăn uống, xe đưa đón..."
+                      ></textarea>
+                    </div>
+
+                    <button 
+                      type="submit" 
+                      className={`w-full py-4 rounded-xl text-white font-bold text-lg shadow-lg ${primaryColor} hover:brightness-110 transition active:scale-95`}
+                    >
+                      Xác nhận đăng ký
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
+          </section>
+        </>
+      ) : (
+        /* Admin View: Tổng hợp danh sách */
+        <main className="max-w-6xl mx-auto px-4 py-12">
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="text-3xl font-bold flex items-center">
+              <List className="mr-2 text-orange-500" /> Tổng hợp đăng ký
+            </h2>
+            <div className="bg-orange-100 text-orange-700 px-4 py-2 rounded-full font-bold">
+              Tổng cộng: {registrations.length} gia đình
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            {registrations.length === 0 ? (
+              <div className="p-20 text-center text-gray-400">
+                <Users size={64} className="mx-auto mb-4 opacity-20" />
+                <p>Chưa có đăng ký nào được ghi nhận.</p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead className="bg-gray-50 border-bottom border-gray-100">
+                    <tr>
+                      <th className="px-6 py-4 font-semibold text-gray-600">Đại diện</th>
+                      <th className="px-6 py-4 font-semibold text-gray-600">Bộ phận</th>
+                      <th className="px-6 py-4 font-semibold text-gray-600 text-center">Số người</th>
+                      <th className="px-6 py-4 font-semibold text-gray-600 text-center">Trẻ em</th>
+                      <th className="px-6 py-4 font-semibold text-gray-600">Liên hệ</th>
+                      <th className="px-6 py-4 font-semibold text-gray-600">Ghi chú</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {registrations.map((reg) => (
+                      <tr key={reg.id} className="hover:bg-orange-50 transition">
+                        <td className="px-6 py-4 font-medium">{reg.parentName}</td>
+                        <td className="px-6 py-4">{reg.department}</td>
+                        <td className="px-6 py-4 text-center">{reg.numberOfMembers}</td>
+                        <td className="px-6 py-4 text-center">
+                          <span className={reg.childrenCount > 0 ? "bg-blue-100 text-blue-600 px-2 py-1 rounded-md text-xs font-bold" : "text-gray-300"}>
+                            {reg.childrenCount}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 font-mono text-sm">{reg.phone}</td>
+                        <td className="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">{reg.note || "-"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+          
+          <div className="mt-8 grid md:grid-cols-2 gap-4">
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-orange-100">
+              <h4 className="text-gray-500 mb-1">Tổng số người tham gia dự kiến</h4>
+              <p className="text-3xl font-bold text-[#F37021]">
+                {registrations.reduce((acc, curr) => acc + Number(curr.numberOfMembers), 0)}
+              </p>
+            </div>
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-blue-100">
+              <h4 className="text-gray-500 mb-1">Tổng số trẻ em</h4>
+              <p className="text-3xl font-bold text-blue-500">
+                {registrations.reduce((acc, curr) => acc + Number(curr.childrenCount), 0)}
+              </p>
+            </div>
+          </div>
+        </main>
+      )}
+
+      {/* Footer */}
+      <footer className="bg-gray-900 text-gray-400 py-12 mt-auto">
+        <div className="max-w-6xl mx-auto px-4 text-center">
+          <div className="flex justify-center items-center space-x-2 mb-4">
+             <div className="bg-white p-1 rounded">
+                <Users className="text-[#F37021] w-4 h-4" />
+             </div>
+             <span className="text-white font-bold">FPT Education Đà Nẵng</span>
+          </div>
+          <p className="mb-2">Ngày Hội Gia Đình - Lan tỏa giá trị yêu thương</p>
+          <div className="flex justify-center space-x-6 my-6">
+            <a href="#" className="hover:text-white transition">Facebook</a>
+            <a href="#" className="hover:text-white transition">Website</a>
+            <a href="#" className="hover:text-white transition">Hotline</a>
+          </div>
+          <p className="text-sm border-t border-gray-800 pt-6">© 2024 FPT Education Da Nang. All rights reserved.</p>
+        </div>
+      </footer>
+
+      {/* Simple Animation styles */}
+      <style>{`
+        @keyframes fade-in {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+          animation: fade-in 0.8s ease-out forwards;
+        }
+        html {
+          scroll-behavior: smooth;
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default App;
